@@ -31,6 +31,19 @@ object Prefs {
 
     fun enabledCount(c: Context): Int = Platform.entries.count { isEnabled(c, it) }
 
+    // ---- diagnostics (hidden: tap the logo 5 times) ----
+    fun isDebug(c: Context): Boolean = sp(c).getBoolean("debug", false)
+
+    fun setDebug(c: Context, on: Boolean) {
+        sp(c).edit().putBoolean("debug", on).apply()
+    }
+
+    fun lastScan(c: Context): String = sp(c).getString("last_scan", "") ?: ""
+
+    fun setLastScan(c: Context, text: String) {
+        sp(c).edit().putString("last_scan", text).apply()
+    }
+
     // ---- pause ----
     fun pauseRemainingMs(c: Context): Long =
         (sp(c).getLong(K_PAUSE_UNTIL, 0L) - System.currentTimeMillis()).coerceAtLeast(0L)

@@ -32,13 +32,60 @@ object Detector {
         "root_clips_layout"
     )
 
-    fun isShortForm(root: AccessibilityNodeInfo, p: Platform, screenHeight: Int): Boolean =
+    fun isShortForm(root: AccessibilityNodeInfo, p: Platform, screenW: Int, screenH: Int): Boolean =
         when (p) {
-            Platform.YOUTUBE -> anyVisibleId(root, p.pkg, YOUTUBE_IDS)
+            Platform.YOUTUBE -> anyVisibleId(root, p.pkg, YOUTUBE_IDS) ||
+                bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH)
             Platform.INSTAGRAM -> anyVisibleId(root, p.pkg, INSTAGRAM_IDS) ||
-                selectedId(root, p.pkg, "clips_tab")
-            Platform.FACEBOOK -> facebookReels(root, screenHeight)
+                selectedId(root, p.pkg, "clips_tab") ||
+                bigKeywordView(root, listOf("clips"), screenW, screenH)
+            Platform.FACEBOOK -> facebookReels(root, screenH)
         }
+
+    /**
+     * Fallback that survives app updates: a short-video player is a near full-screen view
+     * whose internal ID contains "reel"/"shorts"/"clips". Small shelf items on the
+     * home feed are far smaller than 60% of the screen, so they never match.
+     */
+    private fun bigKeywordView(root: AccessibilityNodeInfo, kws: List<String>, w: Int, h: Int): Boolean {
+        val r = Rect()
+        var visited = 0
+        fun walk(n: AccessibilityNodeInfo?, depth: Int): Boolean {
+            if (n == null || visited > 2500 || depth > 40) return false
+            visited++
+            val id = n.viewIdResourceName
+            if (id != null && n.isVisibleToUser && kws.any { id.contains(it, ignoreCase = true) }) {
+                n.getBoundsInScreen(r)
+                if (r.height() >= h * 0.6f && r.width() >= w * 0.9f) return true
+            }
+            for (i in 0 until n.childCount) {
+                if (walk(n.getChild(i), depth + 1)) return true
+            }
+            return false
+        }
+        return walk(root, 0)
+    }
+
+    /** Diagnostics: lists the biggest visible views (ID + size) so detection can be tuned. */
+    fun dump(root: AccessibilityNodeInfo, w: Int, h: Int): String {
+        val out = ArrayList<String>()
+        val r = Rect()
+        var visited = 0
+        fun walk(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || visited > 2500 || depth > 40) return
+            visited++
+            val id = n.viewIdResourceName
+            if (id != null && n.isVisibleToUser) {
+                n.getBoundsInScreen(r)
+                if (r.height() >= h * 0.3f && r.width() >= w * 0.5f) {
+                    out.add("${id.substringAfter(":id/")}  ${r.width()}x${r.height()}")
+                }
+            }
+            for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
+        }
+        walk(root, 0)
+        return "${root.packageName}  screen ${w}x$h\n" + out.distinct().take(40).joinToString("\n")
+    }
 
     private fun anyVisibleId(root: AccessibilityNodeInfo, pkg: String, ids: List<String>): Boolean {
         for (id in ids) {

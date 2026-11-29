@@ -44,7 +44,11 @@ class SealService : AccessibilityService() {
     private fun currentPlatformOnScreen(): Platform? {
         val root = rootInActiveWindow ?: return null
         val p = Platform.fromPkg(root.packageName?.toString()) ?: return null
-        return if (Detector.isShortForm(root, p, resources.displayMetrics.heightPixels)) p else null
+        val w = resources.displayMetrics.widthPixels
+        val h = resources.displayMetrics.heightPixels
+        if (Detector.isShortForm(root, p, w, h)) return p
+        if (Prefs.isDebug(this)) Prefs.setLastScan(this, Detector.dump(root, w, h))
+        return null
     }
 
     private fun runCheck() {

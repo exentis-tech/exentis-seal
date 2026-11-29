@@ -37,6 +37,9 @@ class MainActivity : Activity() {
     private lateinit var pauseNote: TextView
 
     private val counters = mutableMapOf<Platform, TextView>()
+    private var logoTaps = 0
+    private lateinit var diagCard: View
+    private lateinit var diagText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +54,24 @@ class MainActivity : Activity() {
         statSaved = findViewById(R.id.stat_saved)
         statTotal = findViewById(R.id.stat_total)
         pauseNote = findViewById(R.id.pause_note)
+
+        diagCard = findViewById(R.id.diag_card)
+        diagText = findViewById(R.id.diag_text)
+        findViewById<View>(R.id.logo).setOnClickListener {
+            logoTaps++
+            if (logoTaps >= 5) {
+                logoTaps = 0
+                val on = !Prefs.isDebug(this)
+                Prefs.setDebug(this, on)
+                Toast.makeText(this, if (on) "Diagnostics on" else "Diagnostics off", Toast.LENGTH_SHORT).show()
+                refresh()
+            }
+        }
+        findViewById<View>(R.id.diag_copy).setOnClickListener {
+            val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("seal", diagText.text))
+            Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
+        }
 
         bindPlatform(Platform.YOUTUBE, R.id.switch_yt, R.id.count_yt)
         bindPlatform(Platform.INSTAGRAM, R.id.switch_ig, R.id.count_ig)
@@ -167,6 +188,10 @@ class MainActivity : Activity() {
         counters.forEach { (p, tv) ->
             tv.text = getString(R.string.platform_count, p.feature, Prefs.blocksToday(this, p))
         }
+
+        val dbg = Prefs.isDebug(this)
+        diagCard.visibility = if (dbg) View.VISIBLE else View.GONE
+        if (dbg) diagText.text = Prefs.lastScan(this).ifEmpty { "Nothing scanned yet." }
 
         val pauses = Prefs.pausesToday(this)
         pauseNote.text = if (pauses == 0) getString(R.string.pause_note_none)
