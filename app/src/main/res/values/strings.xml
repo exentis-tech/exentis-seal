@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Exentis Seal</string>
+    <string name="tagline">Short videos, sealed.</string>
+    <string name="site_url">https://exentis.tech</string>
+    <string name="site_label">exentis.tech</string>
+
+    <string name="service_label">Exentis Seal</string>
+    <string name="service_desc">Exentis Seal detects when YouTube Shorts, Instagram Reels or Facebook Reels open and takes you back, showing a short \"Blocked by Exentis\" screen. It only reads the screen of those three apps, stores nothing about what you view, and has no internet access.</string>
+
+    <!-- status -->
+    <string name="status_on">Seal active</string>
+    <string name="status_on_sub">%1$d of 3 shields up</string>
+    <string name="status_off">Seal not enabled</string>
+    <string name="status_off_sub">Turn on Exentis Seal in Accessibility settings</string>
+    <string name="status_paused">Seal paused</string>
+    <string name="status_paused_sub">Back on in %1$s</string>
+    <string name="enable">Enable the seal</string>
+    <string name="resume">Resume now</string>
+
+    <!-- platforms -->
+    <string name="section_shields">Shields</string>
+    <string name="yt_title">YouTube Shorts</string>
+    <string name="ig_title">Instagram Reels</string>
+    <string name="fb_title">Facebook Reels</string>
+    <string name="platform_count">%1$s dodged today: %2$d</string>
+
+    <!-- pause -->
+    <string name="section_pause">Pause</string>
+    <string name="pause_hint">Hold a button for 1.5 s to pause every shield. The hold is a small speed bump against impulse scrolling.</string>
+    <string name="hold">Hold…</string>
+    <string name="chip_5">5m</string>
+    <string name="chip_15">15m</string>
+    <string name="chip_30">30m</string>
+    <string name="chip_60">1h</string>
+    <string name="pause_note_none">No pauses today</string>
+    <string name="toast_paused">Paused for %1$d min</string>
+    <string name="toast_resumed">Seal is back on</string>
+    <string name="toast_hold">Keep holding to pause</string>
+
+    <!-- stats -->
+    <string name="section_stats">Today</string>
+    <string name="stat_dodged">dodged</string>
+    <string name="stat_saved">time saved (est.)</string>
+    <string name="stat_total">all time</string>
+    <string name="minutes_fmt">%1$d min</string>
+
+    <!-- overlay -->
+    <string name="overlay_title">Blocked by Exentis</string>
+    <string name="overlay_feature">%1$s %2$s are sealed</string>
+    <string name="overlay_dismiss">tap to dismiss</string>
+    <string-array name="seal_quotes">
+        <item>The scroll stops here.</item>
+        <item>Your thumb deserves a break.</item>
+        <item>Five pieces assembled. Focus unlocked.</item>
+        <item>That reel will survive without you.</item>
+        <item>Sealed. Go build something.</item>
+        <item>Ten seconds saved, a hundred times a day.</item>
+    </string-array>
+    <plurals name="dodged_today">
+        <item quantity="one">%d reel dodged today</item>
+        <item quantity="other">%d reels dodged today</item>
+    </plurals>
+    <plurals name="pauses_today">
+        <item quantity="one">Paused %d time today</item>
+        <item quantity="other">Paused %d times today</item>
+    </plurals>
+
+    <!-- tile -->
+    <string name="tile_label">Exentis Seal</string>
+    <string name="tile_paused">Seal paused</string>
+    <string name="tile_sub_active">Tap to pause 15 min</string>
+    <string name="tile_sub_paused">%1$d min left · tap to resume</string>
+
+    <!-- disclosure -->
+    <string name="disclosure_title">Why Accessibility?</string>
+    <string name="disclosure_body">Exentis Seal uses Android\'s Accessibility service to see when a Shorts or Reels player opens in YouTube, Instagram or Facebook, and then presses \"back\" for you.\n\n• It only listens to those three apps.\n• Nothing is recorded or sent anywhere (the app has no internet permission).\n\nTap \"Open settings\", choose Exentis Seal and turn it on.\n\nIf Android says \"Restricted setting\": tap \"App info\", open the ⋮ menu at the top right, choose \"Allow restricted settings\", then come back and try again.</string>
+    <string name="open_accessibility">Open settings</string>
+    <string name="open_app_info">App info</string>
+</resources>

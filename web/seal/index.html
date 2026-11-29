@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exentis Seal — Short videos, sealed.</title>
+<meta name="description" content="Free Android app by Exentis that blocks YouTube Shorts, Instagram Reels and Facebook Reels. Barely touches your battery.">
+<style>
+  :root{--navy:#0B1020;--deep:#05070F;--card:#141A2D;--stroke:#232B45;--gold:#F5C542;--text:#E8ECF7;--muted:#8A93AD}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#1A2340,var(--navy) 60%,var(--deep));color:var(--text);min-height:100vh;line-height:1.55}
+  main{max-width:960px;margin:0 auto;padding:56px 22px 80px}
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:600}
+  h1{font-size:clamp(38px,6vw,60px);line-height:1.05;margin:12px 0 16px;letter-spacing:-.02em}
+  h1 span{color:var(--gold)}
+  .lead{color:var(--muted);font-size:18px;max-width:30em}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;font-weight:600;text-decoration:none;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .gold{background:var(--gold);color:var(--navy)}
+  .ghost{border:1px solid #F5C54255;color:var(--gold)}
+  .small{color:var(--muted);font-size:13px;margin-top:12px}
+  .phone{justify-self:center;width:260px;aspect-ratio:9/19;border-radius:38px;background:var(--deep);border:1px solid var(--stroke);box-shadow:0 30px 80px #0009,inset 0 0 0 8px #0d1222;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden}
+  .phone::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#1A2340ee,#05070Ffa 70%)}
+  .phone>*{position:relative}
+  .seal{width:120px;height:120px;animation:assemble 3.2s cubic-bezier(.34,1.8,.64,1) infinite}
+  @keyframes assemble{0%{transform:rotate(-72deg) scale(.55);opacity:0}18%{transform:rotate(0) scale(1);opacity:1}85%{opacity:1}100%{opacity:0}}
+  .phone h3{color:var(--gold);margin-top:20px;font-size:20px}
+  .phone p{color:var(--muted);font-size:13px;margin-top:6px}
+  .pill{margin-top:18px;border:1px solid #F5C54255;color:var(--gold);border-radius:12px;padding:6px 12px;font-size:12px}
+  section{margin-top:72px}
+  h2{font-size:26px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:20px}
+  .card b{display:block;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:14px}
+  ol{padding-left:20px;color:var(--muted)} ol li{margin:8px 0} ol b{color:var(--text)}
+  footer{margin-top:72px;color:var(--muted);font-size:13px;text-align:center}
+  footer a{color:var(--gold);text-decoration:none}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Exentis · Android</div>
+      <h1>Short videos,<br><span>sealed.</span></h1>
+      <p class="lead">Exentis Seal blocks YouTube Shorts, Instagram Reels and Facebook Reels the moment they open, and barely touches your battery.</p>
+      <div class="cta">
+        <a class="btn gold" href="https://github.com/YOUR_GITHUB/exentis-seal/releases/latest/download/ExentisSeal.apk">Download APK</a>
+        <a class="btn ghost" href="https://github.com/YOUR_GITHUB/exentis-seal">Source code</a>
+      </div>
+      <p class="small">Free · Android 8+ · No internet permission · No ads</p>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <svg class="seal" viewBox="0 0 100 100">
+        <g stroke="#0B1020" stroke-width="3" stroke-linejoin="round">
+          <path fill="#F5C542" d="M50 50L50 6L91.85 36.4Z"/>
+          <path fill="#E0A82E" d="M50 50L91.85 36.4L75.86 85.6Z"/>
+          <path fill="#F7D774" d="M50 50L75.86 85.6L24.14 85.6Z"/>
+          <path fill="#D99A1E" d="M50 50L24.14 85.6L8.15 36.4Z"/>
+          <path fill="#F2B93B" d="M50 50L8.15 36.4L50 6Z"/>
+        </g>
+        <circle cx="50" cy="50" r="8" fill="#0B1020"/><circle cx="50" cy="50" r="3" fill="#F5C542"/>
+      </svg>
+      <h3>Blocked by Exentis</h3>
+      <p>YouTube Shorts are sealed</p>
+      <p><i>The scroll stops here.</i></p>
+      <div class="pill">7 reels dodged today</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><b>Three shields</b><p>Turn YouTube Shorts, Instagram Reels and Facebook Reels on or off one by one. The rest of each app keeps working normally.</p></div>
+      <div class="card"><b>Pause with friction</b><p>Pause for 5 to 60 minutes, but only by holding the button for 1.5 s. There is also a Quick Settings tile.</p></div>
+      <div class="card"><b>See your wins</b><p>Reels dodged today, estimated time saved and an all-time count. Everything stays on your phone.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Built to sip battery</h2>
+    <div class="grid">
+      <div class="card"><b>Wakes for 3 apps only</b><p>Android delivers events only from YouTube, Instagram and Facebook. Every other app costs nothing.</p></div>
+      <div class="card"><b>No polling</b><p>No timers, wakelocks or background service loop. It reacts only when the screen changes.</p></div>
+      <div class="card"><b>Native lookups</b><p>It asks the system for a specific player view instead of scanning the whole screen.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Install in 1 minute</h2>
+    <ol>
+      <li><b>Download the APK</b> and allow "Install unknown apps" when asked.</li>
+      <li>Open <b>Exentis Seal → Enable the seal → Open settings</b>, choose Exentis Seal and switch it on.</li>
+      <li>Android 13+: if you see <b>"Restricted setting"</b>, open Settings → Apps → Exentis Seal → ⋮ → <b>Allow restricted settings</b>, then repeat step 2.</li>
+    </ol>
+  </section>
+
+  <footer>Made by <a href="https://exentis.tech">Exentis</a></footer>
+</main>
+</body>
+</html>

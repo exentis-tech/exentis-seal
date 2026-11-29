@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#0B1020</color>
+    <color name="navy_deep">#05070F</color>
+    <color name="card">#141A2D</color>
+    <color name="card_stroke">#232B45</color>
+    <color name="chip">#1C2440</color>
+    <color name="gold">#F5C542</color>
+    <color name="gold_1">#F5C542</color>
+    <color name="gold_2">#E0A82E</color>
+    <color name="gold_3">#F7D774</color>
+    <color name="gold_4">#D99A1E</color>
+    <color name="gold_5">#F2B93B</color>
+    <color name="text">#E8ECF7</color>
+    <color name="muted">#8A93AD</color>
+    <color name="ok">#34D399</color>
+    <color name="off">#F87171</color>
+</resources>
