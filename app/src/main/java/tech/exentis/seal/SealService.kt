@@ -181,19 +181,42 @@ class SealService : AccessibilityService() {
         if (::overlay.isInitialized) overlay.show(p, today)
         stopPlayback()
         performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-        handler.postDelayed({ verify(p, 1) }, 650L)
+        handler.postDelayed({ verify(p, 1) }, 1300L)
     }
 
-    /** Some screens need more than one "back" (e.g. a reel opened from a profile). */
+    /**
+     * Checks once the exit animation is over. If the reel is still there (e.g. it was
+     * opened from a profile), go to the app's own Home tab instead of pressing back
+     * again, so the app itself never gets closed.
+     */
     private fun verify(p: Platform, attempt: Int) {
         if (currentPlatformOnScreen() != p) return
         stopPlayback()
+        if (tapHomeTab()) return
         if (attempt < 2) {
             performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-            handler.postDelayed({ verify(p, attempt + 1) }, 600L)
-        } else {
-            performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            handler.postDelayed({ verify(p, attempt + 1) }, 1300L)
         }
+    }
+
+    /** Taps the "Home" item of the app's bottom navigation bar, if there is one. */
+    private fun tapHomeTab(): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val h = resources.displayMetrics.heightPixels
+        val r = android.graphics.Rect()
+        for (word in listOf("Home", "Accueil")) {
+            for (n in root.findAccessibilityNodeInfosByText(word)) {
+                if (!n.isVisibleToUser) continue
+                n.getBoundsInScreen(r)
+                if (r.top < h * 0.8f) continue
+                var c: android.view.accessibility.AccessibilityNodeInfo? = n
+                var hops = 0
+                while (c != null && !c.isClickable && hops < 3) { c = c.parent; hops++ }
+                if (c != null && c.isClickable &&
+                    c.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return true
+            }
+        }
+        return false
     }
 
     override fun onInterrupt() {
