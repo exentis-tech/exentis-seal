@@ -24,6 +24,8 @@ class SealService : AccessibilityService() {
         @Volatile var instance: SealService? = null
         /** Diagnostics only: apps that opened a window recently (memory only). */
         val seenApps = java.util.LinkedHashSet<String>()
+        /** Diagnostics capture: the next screen of a supported app after this time gets recorded in full. */
+        @Volatile var captureAt = 0L
 
         fun refreshFilter() {
             instance?.applyFilter()
@@ -69,6 +71,10 @@ class SealService : AccessibilityService() {
             }
         }
         val p = Platform.fromPkg(pkgName) ?: return
+        if (captureAt in 1..System.currentTimeMillis()) {
+            captureAt = 0L
+            handler.postDelayed({ capture() }, 400L)
+        }
         lastPkg = p.app
         lastEventAt = System.currentTimeMillis()
         if (SystemClock.uptimeMillis() < quietUntil) return
@@ -106,6 +112,15 @@ class SealService : AccessibilityService() {
         }
         if (dumpRoot != null && Prefs.isDebug(this)) Prefs.setLastScan(this, Detector.dump(dumpRoot, w, h))
         return null
+    }
+
+    private fun capture() {
+        val dm = resources.displayMetrics
+        val roots = candidateRoots()
+        val text = roots.joinToString("\n\n=== window ===\n") { Detector.dump(it, dm.widthPixels, dm.heightPixels, full = true) }
+        val detected = currentPlatformOnScreen()
+        Prefs.setCapture(this, "CAPTURE (${roots.size} windows) · detected: ${detected?.app ?: "nothing"}\n" + text)
+        android.widget.Toast.makeText(this, "Exentis captured this screen", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     /** Stops the video: sends "pause" to the playing app and takes audio focus from it. */

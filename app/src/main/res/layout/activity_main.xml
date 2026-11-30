@@ -400,7 +400,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Open YouTube on a Short, come back here, then tap Copy and send it to Claude."
+                android:text="Tap Capture, then within 6 seconds open a YouTube Short and let it play. Wait for the 'captured' message, come back here, tap Copy and send it to Claude."
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 
@@ -413,6 +413,17 @@
                 android:textColor="@color/text"
                 android:textIsSelectable="true"
                 android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/diag_capture"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_button_gold"
+                android:gravity="center"
+                android:text="Capture in 6 s"
+                android:textColor="@color/navy"
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/diag_copy"

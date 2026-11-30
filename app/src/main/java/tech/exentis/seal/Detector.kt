@@ -84,7 +84,7 @@ object Detector {
     }
 
     /** Diagnostics: lists big views (ID + size) and labels in the top/bottom bars. */
-    fun dump(root: AccessibilityNodeInfo, w: Int, h: Int): String {
+    fun dump(root: AccessibilityNodeInfo, w: Int, h: Int, full: Boolean = false): String {
         val out = ArrayList<String>()
         val r = Rect()
         var visited = 0
@@ -97,7 +97,7 @@ object Detector {
                 val label = (n.contentDescription ?: n.text)?.toString()?.replace("\n", " ")?.take(40)
                 val big = r.height() >= h * 0.3f && r.width() >= w * 0.5f
                 val bar = r.top < h * 0.2f || r.top > h * 0.85f
-                if ((id != null && big) || (label != null && label.isNotBlank())) {
+                if ((id != null && (big || full)) || (label != null && label.isNotBlank())) {
                     val sel = if (n.isSelected) " [SEL]" else ""
                     out.add("${id ?: "-"} | ${label ?: ""} | ${r.width()}x${r.height()}@${r.top}$sel")
                 }
@@ -105,7 +105,7 @@ object Detector {
             for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
         }
         walk(root, 0)
-        return "${root.packageName} screen ${w}x$h\n" + out.distinct().take(90).joinToString("\n")
+        return "${root.packageName} screen ${w}x$h\n" + out.distinct().take(if (full) 220 else 90).joinToString("\n")
     }
 
     private fun pkgOf(root: AccessibilityNodeInfo, p: Platform) = root.packageName?.toString() ?: p.pkg

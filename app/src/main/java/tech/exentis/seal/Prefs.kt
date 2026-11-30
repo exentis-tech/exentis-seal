@@ -44,6 +44,12 @@ object Prefs {
         sp(c).edit().putString("last_scan", text).apply()
     }
 
+    fun capture(c: Context): String = sp(c).getString("capture", "") ?: ""
+
+    fun setCapture(c: Context, text: String) {
+        sp(c).edit().putString("capture", text).apply()
+    }
+
     // ---- pause ----
     fun pauseRemainingMs(c: Context): Long =
         (sp(c).getLong(K_PAUSE_UNTIL, 0L) - System.currentTimeMillis()).coerceAtLeast(0L)

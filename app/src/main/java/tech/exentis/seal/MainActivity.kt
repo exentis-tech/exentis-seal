@@ -68,6 +68,11 @@ class MainActivity : Activity() {
                 refresh()
             }
         }
+        findViewById<View>(R.id.diag_capture).setOnClickListener {
+            Prefs.setCapture(this, "")
+            SealService.captureAt = System.currentTimeMillis() + 6000L
+            Toast.makeText(this, "Now open a YouTube Short", Toast.LENGTH_LONG).show()
+        }
         findViewById<View>(R.id.diag_copy).setOnClickListener {
             val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
             cm.setPrimaryClip(android.content.ClipData.newPlainText("seal", diagText.text))
@@ -205,7 +210,9 @@ class MainActivity : Activity() {
                 " · YouTube shield " + (if (Prefs.isEnabled(this, Platform.YOUTUBE)) "on" else "OFF") +
                 "\nLast: ${SealService.lastPkg ?: "-"} · ${SealService.lastResult}" +
                 "\n\nApps opened recently:\n" + apps.ifEmpty { "(none yet)" } +
-                "\n\nLast scan:\n" + Prefs.lastScan(this).ifEmpty { "Nothing scanned yet." }
+                "\n\n" + Prefs.capture(this).ifEmpty {
+                    if (SealService.captureAt > 0) "Waiting to capture…" else "Last scan:\n" + Prefs.lastScan(this).ifEmpty { "Nothing scanned yet." }
+                }
         }
 
         val pauses = Prefs.pausesToday(this)
