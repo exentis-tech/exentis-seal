@@ -228,6 +228,32 @@ object Detector {
         return false
     }
 
+    /** True if this node (or a parent) is a tab item such as "Reels, 3 of 4". */
+    private fun inTabRow(n: AccessibilityNodeInfo): Boolean {
+        val pattern = Regex("\\d+ of \\d+")
+        var c: AccessibilityNodeInfo? = n
+        var hops = 0
+        while (c != null && hops < 3) {
+            val l = (c.contentDescription ?: c.text)?.toString() ?: ""
+            if (pattern.containsMatchIn(l)) return true
+            c = c.parent; hops++
+        }
+        return false
+    }
+
+    /** Facebook's bottom bar shows a selected tab other than Reels (e.g. "Profile, tab 6 of 6"). */
+    private fun facebookOtherTabSelected(root: AccessibilityNodeInfo, h: Int): Boolean {
+        val r = Rect()
+        for (n in root.findAccessibilityNodeInfosByText(", tab ")) {
+            if (!n.isVisibleToUser || !n.isSelected) continue
+            val l = (n.contentDescription ?: n.text ?: "").toString()
+            if (l.startsWith("Reels", true)) continue
+            n.getBoundsInScreen(r)
+            if (r.top >= h * 0.75f) return true
+        }
+        return false
+    }
+
     private fun facebookReels(root: AccessibilityNodeInfo, screenHeight: Int): Boolean {
         val hits = root.findAccessibilityNodeInfosByText("Reel")
         if (hits.isEmpty()) return false
@@ -249,9 +275,14 @@ object Detector {
                 if (bounds.height() >= screenHeight * 0.6f) return true
             }
             // Full-screen reel viewer shows a plain "Reels" header at the very top.
+            // Not when it's an item of a tab row (profile: "All / Photos / Reels, 3 of 4"),
+            // and not while another bottom tab (Home, Profile...) is the selected one.
             if (label.equals("Reels", ignoreCase = true)) {
                 n.getBoundsInScreen(bounds)
-                if (bounds.top in 0..topZone) return true
+                if (bounds.top !in 0..topZone) continue
+                if (inTabRow(n)) continue
+                if (facebookOtherTabSelected(root, screenHeight)) continue
+                return true
             }
         }
         return false
