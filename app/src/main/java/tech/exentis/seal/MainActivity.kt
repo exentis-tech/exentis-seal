@@ -174,7 +174,13 @@ class MainActivity : Activity() {
             else -> {
                 statusDot.setBackgroundResource(R.drawable.dot_on)
                 statusTitle.setText(R.string.status_on)
-                statusSub.text = getString(R.string.status_on_sub, Prefs.enabledCount(this))
+                val ago = (System.currentTimeMillis() - SealService.lastEventAt) / 1000L
+                val live = when {
+                    !SealService.running -> "\nService not running: turn Accessibility off and on again"
+                    SealService.lastPkg == null -> "\nWaiting: open YouTube, Instagram or Facebook"
+                    else -> "\nLast seen ${SealService.lastPkg} ${ago}s ago · ${SealService.lastResult}"
+                }
+                statusSub.text = getString(R.string.status_on_sub, Prefs.enabledCount(this)) + live
                 btnEnable.visibility = View.GONE
             }
         }

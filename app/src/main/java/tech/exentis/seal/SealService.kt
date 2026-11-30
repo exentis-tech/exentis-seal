@@ -15,6 +15,14 @@ import android.view.accessibility.AccessibilityEvent
  */
 class SealService : AccessibilityService() {
 
+    companion object {
+        /** Read by the dashboard to show the service is alive. Memory only, no disk writes. */
+        @Volatile var running = false
+        @Volatile var lastPkg: String? = null
+        @Volatile var lastEventAt = 0L
+        @Volatile var lastResult = ""
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var overlay: SealOverlay
     private var checkScheduled = false
@@ -28,11 +36,15 @@ class SealService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         overlay = SealOverlay(this)
+        running = true
+        android.widget.Toast.makeText(this, "Exentis Seal is watching", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return
         val p = Platform.fromPkg(e.packageName?.toString()) ?: return
+        lastPkg = p.app
+        lastEventAt = System.currentTimeMillis()
         if (SystemClock.uptimeMillis() < quietUntil) return
         if (!Prefs.isActive(this, p)) return
         if (checkScheduled) return
@@ -52,7 +64,9 @@ class SealService : AccessibilityService() {
     }
 
     private fun runCheck() {
-        val p = currentPlatformOnScreen() ?: return
+        val p = currentPlatformOnScreen()
+        lastResult = if (p != null) "sealed ${p.app}" else "no reel on screen"
+        if (p == null) return
         if (!Prefs.isActive(this, p)) return
         seal(p)
     }
@@ -80,7 +94,13 @@ class SealService : AccessibilityService() {
         if (::overlay.isInitialized) overlay.removeNow()
     }
 
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        running = false
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
+        running = false
         handler.removeCallbacksAndMessages(null)
         if (::overlay.isInitialized) overlay.removeNow()
         super.onDestroy()

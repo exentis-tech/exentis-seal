@@ -22,22 +22,33 @@ object Detector {
         "reel_player_page_container",
         "reel_watch_player",
         "reel_watch_fragment_root",
-        "shorts_container"
+        "shorts_container",
+        "reel_player_overlay_container",
+        "reel_time_bar",
+        "reel_player_underlay",
+        "shorts_player",
+        "reel_dyn_remix"
     )
 
     private val INSTAGRAM_IDS = listOf(
         "clips_viewer_view_pager",
         "clips_viewer_container",
         "clips_video_container",
-        "root_clips_layout"
+        "root_clips_layout",
+        "clips_viewer_fragment",
+        "clips_single_media_component",
+        "clips_ufi_component",
+        "clips_media_component"
     )
 
     fun isShortForm(root: AccessibilityNodeInfo, p: Platform, screenW: Int, screenH: Int): Boolean =
         when (p) {
             Platform.YOUTUBE -> anyVisibleId(root, p.pkg, YOUTUBE_IDS) ||
+                selectedLabel(root, "Shorts", screenH) ||
                 bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH)
             Platform.INSTAGRAM -> anyVisibleId(root, p.pkg, INSTAGRAM_IDS) ||
                 selectedId(root, p.pkg, "clips_tab") ||
+                selectedLabel(root, "Reels", screenH) ||
                 bigKeywordView(root, listOf("clips"), screenW, screenH)
             Platform.FACEBOOK -> facebookReels(root, screenH)
         }
@@ -66,7 +77,7 @@ object Detector {
         return walk(root, 0)
     }
 
-    /** Diagnostics: lists the biggest visible views (ID + size) so detection can be tuned. */
+    /** Diagnostics: lists big views (ID + size) and labels in the top/bottom bars. */
     fun dump(root: AccessibilityNodeInfo, w: Int, h: Int): String {
         val out = ArrayList<String>()
         val r = Rect()
@@ -74,17 +85,21 @@ object Detector {
         fun walk(n: AccessibilityNodeInfo?, depth: Int) {
             if (n == null || visited > 2500 || depth > 40) return
             visited++
-            val id = n.viewIdResourceName
-            if (id != null && n.isVisibleToUser) {
+            if (n.isVisibleToUser) {
                 n.getBoundsInScreen(r)
-                if (r.height() >= h * 0.3f && r.width() >= w * 0.5f) {
-                    out.add("${id.substringAfter(":id/")}  ${r.width()}x${r.height()}")
+                val id = n.viewIdResourceName?.substringAfter(":id/")
+                val label = (n.contentDescription ?: n.text)?.toString()?.replace("\n", " ")?.take(40)
+                val big = r.height() >= h * 0.3f && r.width() >= w * 0.5f
+                val bar = r.top < h * 0.2f || r.top > h * 0.85f
+                if ((id != null && big) || (label != null && label.isNotBlank() && (bar || big))) {
+                    val sel = if (n.isSelected) " [SEL]" else ""
+                    out.add("${id ?: "-"} | ${label ?: ""} | ${r.width()}x${r.height()}@${r.top}$sel")
                 }
             }
             for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
         }
         walk(root, 0)
-        return "${root.packageName}  screen ${w}x$h\n" + out.distinct().take(40).joinToString("\n")
+        return "${root.packageName} screen ${w}x$h\n" + out.distinct().take(60).joinToString("\n")
     }
 
     private fun anyVisibleId(root: AccessibilityNodeInfo, pkg: String, ids: List<String>): Boolean {
@@ -98,8 +113,20 @@ object Detector {
     private fun selectedId(root: AccessibilityNodeInfo, pkg: String, id: String): Boolean =
         root.findAccessibilityNodeInfosByViewId("$pkg:id/$id").any { it.isVisibleToUser && it.isSelected }
 
+    /** A bottom navigation tab with this label that is currently selected. */
+    private fun selectedLabel(root: AccessibilityNodeInfo, label: String, h: Int): Boolean {
+        val r = Rect()
+        for (n in root.findAccessibilityNodeInfosByText(label)) {
+            if (!n.isVisibleToUser) continue
+            n.getBoundsInScreen(r)
+            if (r.top < h * 0.8f) continue
+            if (n.isSelected || n.parent?.isSelected == true) return true
+        }
+        return false
+    }
+
     private fun facebookReels(root: AccessibilityNodeInfo, screenHeight: Int): Boolean {
-        val hits = root.findAccessibilityNodeInfosByText("Reels")
+        val hits = root.findAccessibilityNodeInfosByText("Reel")
         if (hits.isEmpty()) return false
         val bounds = Rect()
         val topZone = (screenHeight * 0.16f).toInt()
@@ -110,6 +137,13 @@ object Detector {
             if (label.startsWith("Reels", ignoreCase = true) && label.contains("tab", ignoreCase = true)) {
                 if (n.isSelected) return true
                 continue
+            }
+            // Reel viewer labels like "Reel by ...", "Reels player", "Create reel" button on top.
+            // Only when it fills the screen, so reel thumbnails in the feed don't trigger it.
+            if (label.startsWith("Reel by", true) || label.contains("reels player", true) ||
+                label.contains("reel viewer", true)) {
+                n.getBoundsInScreen(bounds)
+                if (bounds.height() >= screenHeight * 0.6f) return true
             }
             // Full-screen reel viewer shows a plain "Reels" header at the very top.
             if (label.equals("Reels", ignoreCase = true)) {
