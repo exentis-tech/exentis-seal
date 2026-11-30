@@ -27,7 +27,11 @@ object Detector {
         "reel_time_bar",
         "reel_player_underlay",
         "shorts_player",
-        "reel_dyn_remix"
+        "reel_dyn_remix",
+        "reel_like_button",
+        "reel_dislike_button",
+        "reel_comment_button",
+        "reel_player_page_view_pager"
     )
 
     private val INSTAGRAM_IDS = listOf(
@@ -45,12 +49,14 @@ object Detector {
         when (p) {
             Platform.YOUTUBE -> anyVisibleId(root, p.pkg, YOUTUBE_IDS) ||
                 selectedLabel(root, "Shorts", screenH) ||
+                rightRail(root, YT_RAIL, screenW, screenH) ||
                 bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH)
             Platform.INSTAGRAM -> anyVisibleId(root, p.pkg, INSTAGRAM_IDS) ||
                 selectedId(root, p.pkg, "clips_tab") ||
                 selectedLabel(root, "Reels", screenH) ||
                 bigKeywordView(root, listOf("clips"), screenW, screenH)
-            Platform.FACEBOOK -> facebookReels(root, screenH)
+            Platform.FACEBOOK -> facebookReels(root, screenH) ||
+                rightRail(root, FB_RAIL, screenW, screenH)
         }
 
     /**
@@ -91,7 +97,7 @@ object Detector {
                 val label = (n.contentDescription ?: n.text)?.toString()?.replace("\n", " ")?.take(40)
                 val big = r.height() >= h * 0.3f && r.width() >= w * 0.5f
                 val bar = r.top < h * 0.2f || r.top > h * 0.85f
-                if ((id != null && big) || (label != null && label.isNotBlank() && (bar || big))) {
+                if ((id != null && big) || (label != null && label.isNotBlank())) {
                     val sel = if (n.isSelected) " [SEL]" else ""
                     out.add("${id ?: "-"} | ${label ?: ""} | ${r.width()}x${r.height()}@${r.top}$sel")
                 }
@@ -99,7 +105,7 @@ object Detector {
             for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
         }
         walk(root, 0)
-        return "${root.packageName} screen ${w}x$h\n" + out.distinct().take(60).joinToString("\n")
+        return "${root.packageName} screen ${w}x$h\n" + out.distinct().take(90).joinToString("\n")
     }
 
     private fun anyVisibleId(root: AccessibilityNodeInfo, pkg: String, ids: List<String>): Boolean {
@@ -112,6 +118,73 @@ object Detector {
 
     private fun selectedId(root: AccessibilityNodeInfo, pkg: String, id: String): Boolean =
         root.findAccessibilityNodeInfosByViewId("$pkg:id/$id").any { it.isVisibleToUser && it.isSelected }
+
+    // Button labels in the vertical action column on the right of a full-screen short video.
+    private val YT_RAIL = listOf(listOf("islike", "aime pas"), listOf("omment"), listOf("Share", "Partager"), listOf("Remix"))
+    private val FB_RAIL = listOf(listOf("Like", "J'aime", "React"), listOf("omment"), listOf("Share", "Partager"), listOf("Send", "Envoyer"))
+
+    /**
+     * Works without any internal view name: short-video players (Shorts, Reels) stack
+     * Like / Comment / Share as a column on the right edge, while normal videos and posts
+     * put them in a horizontal row. If at least 2 of these buttons sit on the far right
+     * in the lower part of the screen, it's a short-video player.
+     */
+    private fun rightRail(root: AccessibilityNodeInfo, groups: List<List<String>>, w: Int, h: Int): Boolean {
+        val r = Rect()
+        var hits = 0
+        for (words in groups) {
+            var found = false
+            for (word in words) {
+                for (n in root.findAccessibilityNodeInfosByText(word)) {
+                    if (!n.isVisibleToUser) continue
+                    n.getBoundsInScreen(r)
+                    if (r.centerX() > w * 0.8f && r.centerY() > h * 0.35f && r.centerY() < h * 0.97f) {
+                        found = true; break
+                    }
+                }
+                if (found) break
+            }
+            if (found && ++hits >= 2) return true
+        }
+        return false
+    }
+
+    /**
+     * Facebook's "Reels" row inside the home feed. Returns the row's close (X) button,
+     * found as the right-most clickable element on the same line as the "Reels" header.
+     */
+    fun facebookFeedRowClose(root: AccessibilityNodeInfo, w: Int, h: Int): AccessibilityNodeInfo? {
+        val hr = Rect()
+        val r = Rect()
+        for (n in root.findAccessibilityNodeInfosByText("Reels")) {
+            if (!n.isVisibleToUser || n.isSelected) continue
+            val label = (n.text ?: n.contentDescription ?: "").toString().trim()
+            if (!label.equals("Reels", true)) continue
+            n.getBoundsInScreen(hr)
+            if (hr.top < h * 0.08f || hr.bottom > h * 0.85f || hr.left > w * 0.4f) continue
+            var anc: AccessibilityNodeInfo? = n.parent
+            var best: AccessibilityNodeInfo? = null
+            var bestRight = -1
+            var level = 0
+            while (anc != null && level < 4 && best == null) {
+                val stack = ArrayDeque<AccessibilityNodeInfo>()
+                stack.add(anc)
+                var seen = 0
+                while (stack.isNotEmpty() && seen < 300) {
+                    val c = stack.removeLast(); seen++
+                    c.getBoundsInScreen(r)
+                    if (c.isClickable && c.isVisibleToUser && r.left > w * 0.82f &&
+                        r.centerY() in hr.top - hr.height()..hr.bottom + hr.height() &&
+                        r.right > bestRight
+                    ) { best = c; bestRight = r.right }
+                    for (i in 0 until c.childCount) c.getChild(i)?.let { stack.add(it) }
+                }
+                anc = anc.parent; level++
+            }
+            if (best != null) return best
+        }
+        return null
+    }
 
     /** A bottom navigation tab with this label that is currently selected. */
     private fun selectedLabel(root: AccessibilityNodeInfo, label: String, h: Int): Boolean {

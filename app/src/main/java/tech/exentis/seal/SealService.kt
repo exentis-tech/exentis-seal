@@ -63,10 +63,32 @@ class SealService : AccessibilityService() {
         return null
     }
 
+    private var lastRowClose = 0L
+
+    /** Taps the X on Facebook's in-feed Reels row so Facebook hides it. */
+    private fun closeFacebookRow(): Boolean {
+        val root = rootInActiveWindow ?: return false
+        if (root.packageName?.toString() != Platform.FACEBOOK.pkg) return false
+        if (!Prefs.isActive(this, Platform.FACEBOOK)) return false
+        val now = SystemClock.uptimeMillis()
+        if (now - lastRowClose < 2500L) return false
+        val dm = resources.displayMetrics
+        val x = Detector.facebookFeedRowClose(root, dm.widthPixels, dm.heightPixels) ?: return false
+        if (!x.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return false
+        lastRowClose = now
+        Prefs.recordBlock(this, Platform.FACEBOOK)
+        lastResult = "hid Facebook Reels row"
+        android.widget.Toast.makeText(this, "Reels row sealed by Exentis", android.widget.Toast.LENGTH_SHORT).show()
+        return true
+    }
+
     private fun runCheck() {
         val p = currentPlatformOnScreen()
         lastResult = if (p != null) "sealed ${p.app}" else "no reel on screen"
-        if (p == null) return
+        if (p == null) {
+            closeFacebookRow()
+            return
+        }
         if (!Prefs.isActive(this, p)) return
         seal(p)
     }
