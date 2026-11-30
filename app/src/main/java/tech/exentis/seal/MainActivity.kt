@@ -63,6 +63,7 @@ class MainActivity : Activity() {
                 logoTaps = 0
                 val on = !Prefs.isDebug(this)
                 Prefs.setDebug(this, on)
+                SealService.refreshFilter()
                 Toast.makeText(this, if (on) "Diagnostics on" else "Diagnostics off", Toast.LENGTH_SHORT).show()
                 refresh()
             }
@@ -197,7 +198,15 @@ class MainActivity : Activity() {
 
         val dbg = Prefs.isDebug(this)
         diagCard.visibility = if (dbg) View.VISIBLE else View.GONE
-        if (dbg) diagText.text = Prefs.lastScan(this).ifEmpty { "Nothing scanned yet." }
+        if (dbg) {
+            val apps = synchronized(SealService.seenApps) { SealService.seenApps.reversed().joinToString("\n") }
+            diagText.text = "v${packageManager.getPackageInfo(packageName, 0).versionName}" +
+                " · service " + (if (SealService.running) "RUNNING" else "NOT RUNNING") +
+                " · YouTube shield " + (if (Prefs.isEnabled(this, Platform.YOUTUBE)) "on" else "OFF") +
+                "\nLast: ${SealService.lastPkg ?: "-"} · ${SealService.lastResult}" +
+                "\n\nApps opened recently:\n" + apps.ifEmpty { "(none yet)" } +
+                "\n\nLast scan:\n" + Prefs.lastScan(this).ifEmpty { "Nothing scanned yet." }
+        }
 
         val pauses = Prefs.pausesToday(this)
         pauseNote.text = if (pauses == 0) getString(R.string.pause_note_none)

@@ -21,6 +21,23 @@ class SealService : AccessibilityService() {
         @Volatile var lastPkg: String? = null
         @Volatile var lastEventAt = 0L
         @Volatile var lastResult = ""
+        @Volatile var instance: SealService? = null
+        /** Diagnostics only: apps that opened a window recently (memory only). */
+        val seenApps = java.util.LinkedHashSet<String>()
+
+        fun refreshFilter() {
+            instance?.applyFilter()
+        }
+    }
+
+    /**
+     * Normal mode: Android only sends events from the supported apps (battery saver).
+     * Diagnostics mode: listen to every app so we can see YouTube's real package name.
+     */
+    fun applyFilter() {
+        val info = serviceInfo ?: return
+        info.packageNames = if (Prefs.isDebug(this)) null else Platform.allPkgs
+        serviceInfo = info
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -37,12 +54,21 @@ class SealService : AccessibilityService() {
         super.onServiceConnected()
         overlay = SealOverlay(this)
         running = true
+        instance = this
+        applyFilter()
         android.widget.Toast.makeText(this, "Exentis Seal is watching", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val e = event ?: return
-        val p = Platform.fromPkg(e.packageName?.toString()) ?: return
+        val pkgName = e.packageName?.toString()
+        if (pkgName != null && e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && Prefs.isDebug(this)) {
+            synchronized(seenApps) {
+                seenApps.remove(pkgName); seenApps.add(pkgName)
+                while (seenApps.size > 12) seenApps.remove(seenApps.first())
+            }
+        }
+        val p = Platform.fromPkg(pkgName) ?: return
         lastPkg = p.app
         lastEventAt = System.currentTimeMillis()
         if (SystemClock.uptimeMillis() < quietUntil) return
@@ -109,7 +135,7 @@ class SealService : AccessibilityService() {
     /** Taps the X on Facebook's in-feed Reels row so Facebook hides it. */
     private fun closeFacebookRow(): Boolean {
         val root = rootInActiveWindow ?: return false
-        if (root.packageName?.toString() != Platform.FACEBOOK.pkg) return false
+        if (Platform.fromPkg(root.packageName?.toString()) != Platform.FACEBOOK) return false
         if (!Prefs.isActive(this, Platform.FACEBOOK)) return false
         val now = SystemClock.uptimeMillis()
         if (now - lastRowClose < 2500L) return false
@@ -166,6 +192,7 @@ class SealService : AccessibilityService() {
 
     override fun onDestroy() {
         running = false
+        instance = null
         handler.removeCallbacksAndMessages(null)
         if (::overlay.isInitialized) overlay.removeNow()
         super.onDestroy()

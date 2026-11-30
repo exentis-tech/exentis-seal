@@ -47,12 +47,12 @@ object Detector {
 
     fun isShortForm(root: AccessibilityNodeInfo, p: Platform, screenW: Int, screenH: Int): Boolean =
         when (p) {
-            Platform.YOUTUBE -> anyVisibleId(root, p.pkg, YOUTUBE_IDS) ||
+            Platform.YOUTUBE -> anyVisibleId(root, pkgOf(root, p), YOUTUBE_IDS) ||
                 selectedLabel(root, "Shorts", screenH) ||
                 rightRail(root, YT_RAIL, screenW, screenH) ||
                 bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH)
-            Platform.INSTAGRAM -> anyVisibleId(root, p.pkg, INSTAGRAM_IDS) ||
-                selectedId(root, p.pkg, "clips_tab") ||
+            Platform.INSTAGRAM -> anyVisibleId(root, pkgOf(root, p), INSTAGRAM_IDS) ||
+                selectedId(root, pkgOf(root, p), "clips_tab") ||
                 selectedLabel(root, "Reels", screenH) ||
                 bigKeywordView(root, listOf("clips"), screenW, screenH)
             Platform.FACEBOOK -> facebookReels(root, screenH) ||
@@ -107,6 +107,8 @@ object Detector {
         walk(root, 0)
         return "${root.packageName} screen ${w}x$h\n" + out.distinct().take(90).joinToString("\n")
     }
+
+    private fun pkgOf(root: AccessibilityNodeInfo, p: Platform) = root.packageName?.toString() ?: p.pkg
 
     private fun anyVisibleId(root: AccessibilityNodeInfo, pkg: String, ids: List<String>): Boolean {
         for (id in ids) {
