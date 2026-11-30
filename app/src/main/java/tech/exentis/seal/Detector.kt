@@ -228,42 +228,6 @@ object Detector {
         return false
     }
 
-    /**
-     * A reel posted inside the Facebook feed (big autoplaying "Reel" box). Returns the
-     * "Hide post" button of that post: the closest one above the reel.
-     */
-    fun facebookFeedReelHide(root: AccessibilityNodeInfo, w: Int, h: Int): AccessibilityNodeInfo? {
-        val r = Rect()
-        val reels = ArrayList<Rect>()
-        val hides = ArrayList<Pair<AccessibilityNodeInfo, Rect>>()
-        var visited = 0
-        fun walk(n: AccessibilityNodeInfo?, depth: Int) {
-            if (n == null || visited > 5000 || depth > 45) return
-            visited++
-            if (n.isVisibleToUser) {
-                val l = (n.contentDescription ?: n.text)?.toString()?.trim() ?: ""
-                if (l.equals("Reel", true)) {
-                    n.getBoundsInScreen(r)
-                    if (r.width() >= w * 0.9f && r.height() >= h * 0.35f) reels.add(Rect(r))
-                } else if (l.equals("Hide post", true) || l.equals("Masquer la publication", true)) {
-                    n.getBoundsInScreen(r)
-                    hides.add(n to Rect(r))
-                }
-            }
-            for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
-        }
-        walk(root, 0)
-        for (reel in reels) {
-            // Only act once a good part of the reel is on screen (it's what autoplays).
-            val shown = minOf(reel.bottom, h) - maxOf(reel.top, 0)
-            if (shown < h * 0.3f) continue
-            val hide = hides.filter { it.second.bottom <= reel.top + 10 && reel.top - it.second.top < h * 0.6f }
-                .maxByOrNull { it.second.top } ?: continue
-            return hide.first
-        }
-        return null
-    }
-
     /** True if this node (or a parent) is a tab item such as "Reels, 3 of 4". */
     private fun inTabRow(n: AccessibilityNodeInfo): Boolean {
         val pattern = Regex("\\d+ of \\d+")

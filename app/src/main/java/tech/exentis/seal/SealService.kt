@@ -153,36 +153,15 @@ class SealService : AccessibilityService() {
         if (Platform.fromPkg(root.packageName?.toString()) != Platform.FACEBOOK) return false
         if (!Prefs.isActive(this, Platform.FACEBOOK)) return false
         val now = SystemClock.uptimeMillis()
-        if (now - lastRowClose < 1500L) return false
+        if (now - lastRowClose < 2500L) return false
         val dm = resources.displayMetrics
-        Detector.facebookFeedRowClose(root, dm.widthPixels, dm.heightPixels)?.let { x ->
-            if (click(x)) {
-                lastRowClose = now
-                Prefs.recordBlock(this, Platform.FACEBOOK)
-                lastResult = "hid Facebook Reels row"
-                android.widget.Toast.makeText(this, "Reels row sealed by Exentis", android.widget.Toast.LENGTH_SHORT).show()
-                return true
-            }
-        }
-        Detector.facebookFeedReelHide(root, dm.widthPixels, dm.heightPixels)?.let { x ->
-            if (click(x)) {
-                lastRowClose = now
-                stopPlayback()
-                Prefs.recordBlock(this, Platform.FACEBOOK)
-                lastResult = "hid a reel post in the feed"
-                android.widget.Toast.makeText(this, "Reel post hidden by Exentis", android.widget.Toast.LENGTH_SHORT).show()
-                return true
-            }
-        }
-        return false
-    }
-
-    /** Clicks the node or its nearest clickable parent. */
-    private fun click(n: android.view.accessibility.AccessibilityNodeInfo): Boolean {
-        var c: android.view.accessibility.AccessibilityNodeInfo? = n
-        var hops = 0
-        while (c != null && !c.isClickable && hops < 3) { c = c.parent; hops++ }
-        return c != null && c.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+        val x = Detector.facebookFeedRowClose(root, dm.widthPixels, dm.heightPixels) ?: return false
+        if (!x.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return false
+        lastRowClose = now
+        Prefs.recordBlock(this, Platform.FACEBOOK)
+        lastResult = "hid Facebook Reels row"
+        android.widget.Toast.makeText(this, "Reels row sealed by Exentis", android.widget.Toast.LENGTH_SHORT).show()
+        return true
     }
 
     private fun runCheck() {
