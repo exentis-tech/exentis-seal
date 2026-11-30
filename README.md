@@ -36,10 +36,18 @@ With Android Studio instead: *Open* this folder, then *Build → Build APK(s)*.
 4. Samsung/Xiaomi: if the seal stops working after a while, set Exentis Seal's battery mode to **Unrestricted**. The service is event-driven, so this doesn't cost battery; it only stops the phone's battery optimiser from killing it.
 
 ## Detection notes
-- **YouTube / Instagram:** matched by internal view IDs, which works in any app language.
-- **Facebook:** IDs are obfuscated, so it matches the "Reels" header or a selected Reels tab (English/French UI).
-- If an app update breaks detection, add the new view ID in `Detector.kt`.
-  To find it, run `adb shell uiautomator dump` while a reel is open and look for the player's `resource-id`.
+Precision first: one specific signal per app, all language-independent except the Facebook tab label.
+- **YouTube:** the Shorts player view (`reel_player_page_container` / `reel_watch_player`) filling the screen.
+- **Instagram:** the Reels viewer pager (`clips_viewer_view_pager`) filling the screen.
+- **Facebook:** the selected bottom tab "Reels, tab …", or the full-screen reel viewer structure
+  (a full-screen scrolling list holding a full-screen long-clickable item holding a full-screen video surface).
+- Only the foreground window is checked, and a match must still be there about 350 ms later before
+  the seal fires, so screens you pass through while navigating never trigger it.
+- Background views that apps keep alive are ignored because they don't fill the screen.
+
+If an app update breaks detection: tap the Exentis logo 5 times, use **Capture in 6 s** on the
+reel screen, and look for the player's view ID. Rules are in `Detector.kt`.
+Rules were cross-checked against the open-source blocker [Scrolless](https://github.com/DuarteBarbosaDev/Scrolless).
 
 ## Website
 `web/seal/index.html` is a self-contained download page for `exentis.tech/seal`.

@@ -86,15 +86,29 @@ class SealService : AccessibilityService() {
         handler.postDelayed(checkRunnable, delay)
     }
 
-    /** Roots of the supported app's windows: the active one first, then any other app window. */
+    /**
+     * The foreground screen only. Background windows can hold stale players,
+     * so they are never checked (except by the diagnostics capture).
+     */
+    private fun foregroundRoot(): android.view.accessibility.AccessibilityNodeInfo? {
+        rootInActiveWindow?.let { return it }
+        return try {
+            windows.firstOrNull {
+                it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && (it.isFocused || it.isActive)
+            }?.root
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun candidateRoots(): List<android.view.accessibility.AccessibilityNodeInfo> {
         val out = ArrayList<android.view.accessibility.AccessibilityNodeInfo>()
-        rootInActiveWindow?.let { out.add(it) }
+        foregroundRoot()?.let { out.add(it) }
         try {
             for (w in windows) {
                 if (w.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION) continue
                 val r = w.root ?: continue
-                if (Platform.fromPkg(r.packageName?.toString()) != null && out.none { it == r }) out.add(r)
+                if (out.none { it == r }) out.add(r)
             }
         } catch (e: Exception) {
         }
@@ -104,13 +118,10 @@ class SealService : AccessibilityService() {
     private fun currentPlatformOnScreen(): Platform? {
         val w = resources.displayMetrics.widthPixels
         val h = resources.displayMetrics.heightPixels
-        var dumpRoot: android.view.accessibility.AccessibilityNodeInfo? = null
-        for (root in candidateRoots()) {
-            val p = Platform.fromPkg(root.packageName?.toString()) ?: continue
-            if (Detector.isShortForm(root, p, w, h)) return p
-            if (dumpRoot == null) dumpRoot = root
-        }
-        if (dumpRoot != null && Prefs.isDebug(this)) Prefs.setLastScan(this, Detector.dump(dumpRoot, w, h))
+        val root = foregroundRoot() ?: return null
+        val p = Platform.fromPkg(root.packageName?.toString()) ?: return null
+        if (Detector.isShortForm(root, p, w, h)) return p
+        if (Prefs.isDebug(this)) Prefs.setLastScan(this, Detector.dump(root, w, h))
         return null
     }
 
@@ -145,34 +156,27 @@ class SealService : AccessibilityService() {
         }
     }
 
-    private var lastRowClose = 0L
-
-    /** Taps the X on Facebook's in-feed Reels row so Facebook hides it. */
-    private fun closeFacebookRow(): Boolean {
-        val root = rootInActiveWindow ?: return false
-        if (Platform.fromPkg(root.packageName?.toString()) != Platform.FACEBOOK) return false
-        if (!Prefs.isActive(this, Platform.FACEBOOK)) return false
-        val now = SystemClock.uptimeMillis()
-        if (now - lastRowClose < 2500L) return false
-        val dm = resources.displayMetrics
-        val x = Detector.facebookFeedRowClose(root, dm.widthPixels, dm.heightPixels) ?: return false
-        if (!x.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return false
-        lastRowClose = now
-        Prefs.recordBlock(this, Platform.FACEBOOK)
-        lastResult = "hid Facebook Reels row"
-        android.widget.Toast.makeText(this, "Reels row sealed by Exentis", android.widget.Toast.LENGTH_SHORT).show()
-        return true
-    }
-
+    /**
+     * Two-step confirmation: a match must still be there ~350 ms later before the seal
+     * fires. Screens that flash by while navigating (profiles, pages, transitions) never
+     * stay long enough to trigger it.
+     */
     private fun runCheck() {
         val p = currentPlatformOnScreen()
-        lastResult = if (p != null) "sealed ${p.app}" else "no reel on screen"
         if (p == null) {
-            closeFacebookRow()
+            lastResult = "no reel on screen"
             return
         }
-        if (!Prefs.isActive(this, p)) return
-        seal(p)
+        lastResult = "possible ${p.app} reel, confirming"
+        handler.postDelayed({
+            if (::overlay.isInitialized && overlay.isShowing) return@postDelayed
+            if (currentPlatformOnScreen() == p && Prefs.isActive(this, p)) {
+                lastResult = "sealed ${p.app}"
+                seal(p)
+            } else {
+                lastResult = "${p.app}: passed by, not sealed"
+            }
+        }, 350L)
     }
 
     private var lastSealAt = 0L
