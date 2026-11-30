@@ -46,12 +46,11 @@ object Detector {
 
     fun isShortForm(root: AccessibilityNodeInfo, p: Platform, screenW: Int, screenH: Int): Boolean =
         when (p) {
-            // A Short opened from the Home feed sits on top of Home (Home stays "selected"),
-            // so the right-side button column is checked first and wins on its own.
-            Platform.YOUTUBE -> rightRail(root, YT_RAIL, screenW, screenH) ||
-                !youtubeOtherTabSelected(root, screenH) && (anyVisibleId(root, pkgOf(root, p), YOUTUBE_IDS) ||
+            // Real Shorts player views fill most of the screen. Leftovers YouTube keeps on
+            // Home (like reel_time_bar) are excluded, and a size check filters stale ones.
+            Platform.YOUTUBE -> anyVisibleId(root, pkgOf(root, p), YOUTUBE_IDS, minH = screenH * 0.5f) ||
                 selectedLabel(root, "Shorts", screenH) ||
-                bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH))
+                bigKeywordView(root, listOf("reel_watch", "reel_player", "reel_recycler", "shorts"), screenW, screenH)
             Platform.INSTAGRAM -> anyVisibleId(root, pkgOf(root, p), INSTAGRAM_IDS) ||
                 selectedId(root, pkgOf(root, p), "clips_tab") ||
                 selectedLabel(root, "Reels", screenH) ||
@@ -113,10 +112,15 @@ object Detector {
 
     private fun pkgOf(root: AccessibilityNodeInfo, p: Platform) = root.packageName?.toString() ?: p.pkg
 
-    private fun anyVisibleId(root: AccessibilityNodeInfo, pkg: String, ids: List<String>): Boolean {
+    private fun anyVisibleId(root: AccessibilityNodeInfo, pkg: String, ids: List<String>, minH: Float = 0f): Boolean {
+        val r = Rect()
         for (id in ids) {
-            val hits = root.findAccessibilityNodeInfosByViewId("$pkg:id/$id")
-            if (hits.any { it.isVisibleToUser }) return true
+            for (n in root.findAccessibilityNodeInfosByViewId("$pkg:id/$id")) {
+                if (!n.isVisibleToUser) continue
+                if (minH <= 0f) return true
+                n.getBoundsInScreen(r)
+                if (r.height() >= minH && r.top >= 0) return true
+            }
         }
         return false
     }
@@ -136,22 +140,24 @@ object Detector {
      */
     private fun rightRail(root: AccessibilityNodeInfo, groups: List<List<String>>, w: Int, h: Int): Boolean {
         val r = Rect()
-        var hits = 0
-        for (words in groups) {
-            var found = false
-            for (word in words) {
-                for (n in root.findAccessibilityNodeInfosByText(word)) {
-                    if (!n.isVisibleToUser) continue
-                    n.getBoundsInScreen(r)
-                    if (r.centerX() > w * 0.8f && r.centerY() > h * 0.35f && r.centerY() < h * 0.97f) {
-                        found = true; break
+        val found = BooleanArray(groups.size)
+        var visited = 0
+        fun walk(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || visited > 5000 || depth > 45) return
+            visited++
+            val label = (n.contentDescription ?: n.text)?.toString()
+            if (label != null && n.isVisibleToUser) {
+                n.getBoundsInScreen(r)
+                if (r.centerX() > w * 0.8f && r.centerY() > h * 0.35f && r.centerY() < h * 0.97f) {
+                    groups.forEachIndexed { gi, words ->
+                        if (!found[gi] && words.any { label.contains(it, ignoreCase = true) }) found[gi] = true
                     }
                 }
-                if (found) break
             }
-            if (found && ++hits >= 2) return true
+            for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
         }
-        return false
+        walk(root, 0)
+        return found.count { it } >= 2
     }
 
     /**

@@ -180,19 +180,6 @@ class SealService : AccessibilityService() {
 
     private fun seal(p: Platform) {
         val now = SystemClock.uptimeMillis()
-        // Safety: a second hit on the same app right after the overlay closed is most likely
-        // a leftover view, not a new reel. Don't press back again (that could close the app);
-        // just stop playback and go to the app's Home tab.
-        val repeat = p == lastSealPlatform && now - lastSealAt < SealOverlay.SHOW_MS + 4000L
-        lastSealAt = now
-        lastSealPlatform = p
-        if (repeat) {
-            quietUntil = now + 4000L
-            stopPlayback()
-            tapHomeTab()
-            lastResult = "repeat on ${p.app}: tapped Home"
-            return
-        }
         quietUntil = now + 2000L
         val today = Prefs.recordBlock(this, p)
         if (::overlay.isInitialized) overlay.show(p, today)
