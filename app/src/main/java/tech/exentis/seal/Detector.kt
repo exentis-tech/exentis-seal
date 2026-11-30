@@ -46,9 +46,11 @@ object Detector {
 
     fun isShortForm(root: AccessibilityNodeInfo, p: Platform, screenW: Int, screenH: Int): Boolean =
         when (p) {
-            Platform.YOUTUBE -> !youtubeOtherTabSelected(root, screenH) && (anyVisibleId(root, pkgOf(root, p), YOUTUBE_IDS) ||
+            // A Short opened from the Home feed sits on top of Home (Home stays "selected"),
+            // so the right-side button column is checked first and wins on its own.
+            Platform.YOUTUBE -> rightRail(root, YT_RAIL, screenW, screenH) ||
+                !youtubeOtherTabSelected(root, screenH) && (anyVisibleId(root, pkgOf(root, p), YOUTUBE_IDS) ||
                 selectedLabel(root, "Shorts", screenH) ||
-                rightRail(root, YT_RAIL, screenW, screenH) ||
                 bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH))
             Platform.INSTAGRAM -> anyVisibleId(root, pkgOf(root, p), INSTAGRAM_IDS) ||
                 selectedId(root, pkgOf(root, p), "clips_tab") ||
@@ -123,7 +125,7 @@ object Detector {
         root.findAccessibilityNodeInfosByViewId("$pkg:id/$id").any { it.isVisibleToUser && it.isSelected }
 
     // Button labels in the vertical action column on the right of a full-screen short video.
-    private val YT_RAIL = listOf(listOf("islike", "aime pas"), listOf("omment"), listOf("Share", "Partager"), listOf("Remix"))
+    private val YT_RAIL = listOf(listOf("islike", "aime pas"), listOf("omment"), listOf("Share", "Partager"), listOf("Remix"), listOf("like this video", "J'aime cette vidéo"))
     private val FB_RAIL = listOf(listOf("Like", "J'aime", "React"), listOf("omment"), listOf("Share", "Partager"), listOf("Send", "Envoyer"))
 
     /**
