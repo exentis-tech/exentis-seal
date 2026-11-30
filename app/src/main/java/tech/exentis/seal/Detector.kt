@@ -68,7 +68,7 @@ object Detector {
         val r = Rect()
         var visited = 0
         fun walk(n: AccessibilityNodeInfo?, depth: Int): Boolean {
-            if (n == null || visited > 2500 || depth > 40) return false
+            if (n == null || visited > 5000 || depth > 40) return false
             visited++
             val id = n.viewIdResourceName
             if (id != null && n.isVisibleToUser && kws.any { id.contains(it, ignoreCase = true) }) {
@@ -89,7 +89,7 @@ object Detector {
         val r = Rect()
         var visited = 0
         fun walk(n: AccessibilityNodeInfo?, depth: Int) {
-            if (n == null || visited > 2500 || depth > 40) return
+            if (n == null || visited > 5000 || depth > 40) return
             visited++
             if (n.isVisibleToUser) {
                 n.getBoundsInScreen(r)

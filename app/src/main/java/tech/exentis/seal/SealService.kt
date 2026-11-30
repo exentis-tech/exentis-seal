@@ -53,14 +53,54 @@ class SealService : AccessibilityService() {
         handler.postDelayed(checkRunnable, delay)
     }
 
+    /** Roots of the supported app's windows: the active one first, then any other app window. */
+    private fun candidateRoots(): List<android.view.accessibility.AccessibilityNodeInfo> {
+        val out = ArrayList<android.view.accessibility.AccessibilityNodeInfo>()
+        rootInActiveWindow?.let { out.add(it) }
+        try {
+            for (w in windows) {
+                if (w.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION) continue
+                val r = w.root ?: continue
+                if (Platform.fromPkg(r.packageName?.toString()) != null && out.none { it == r }) out.add(r)
+            }
+        } catch (e: Exception) {
+        }
+        return out
+    }
+
     private fun currentPlatformOnScreen(): Platform? {
-        val root = rootInActiveWindow ?: return null
-        val p = Platform.fromPkg(root.packageName?.toString()) ?: return null
         val w = resources.displayMetrics.widthPixels
         val h = resources.displayMetrics.heightPixels
-        if (Detector.isShortForm(root, p, w, h)) return p
-        if (Prefs.isDebug(this)) Prefs.setLastScan(this, Detector.dump(root, w, h))
+        var dumpRoot: android.view.accessibility.AccessibilityNodeInfo? = null
+        for (root in candidateRoots()) {
+            val p = Platform.fromPkg(root.packageName?.toString()) ?: continue
+            if (Detector.isShortForm(root, p, w, h)) return p
+            if (dumpRoot == null) dumpRoot = root
+        }
+        if (dumpRoot != null && Prefs.isDebug(this)) Prefs.setLastScan(this, Detector.dump(dumpRoot, w, h))
         return null
+    }
+
+    /** Stops the video: sends "pause" to the playing app and takes audio focus from it. */
+    private fun stopPlayback() {
+        try {
+            val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+            val t = SystemClock.uptimeMillis()
+            for (a in intArrayOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) {
+                am.dispatchMediaKeyEvent(android.view.KeyEvent(t, t, a, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, 0))
+            }
+            val req = android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE)
+                        .build()
+                ).build()
+            am.requestAudioFocus(req)
+            // Release it after a moment: the other app treats it as a permanent loss and stays paused.
+            handler.postDelayed({ am.abandonAudioFocusRequest(req) }, 1500L)
+        } catch (e: Exception) {
+        }
     }
 
     private var lastRowClose = 0L
@@ -97,14 +137,16 @@ class SealService : AccessibilityService() {
         quietUntil = SystemClock.uptimeMillis() + 1500L
         val today = Prefs.recordBlock(this, p)
         if (::overlay.isInitialized) overlay.show(p, today)
+        stopPlayback()
         performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-        handler.postDelayed({ verify(p, 1) }, 700L)
+        handler.postDelayed({ verify(p, 1) }, 650L)
     }
 
     /** Some screens need more than one "back" (e.g. a reel opened from a profile). */
     private fun verify(p: Platform, attempt: Int) {
         if (currentPlatformOnScreen() != p) return
-        if (attempt < 3) {
+        stopPlayback()
+        if (attempt < 2) {
             performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
             handler.postDelayed({ verify(p, attempt + 1) }, 600L)
         } else {
