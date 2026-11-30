@@ -35,10 +35,13 @@ jobs:
           name: ExentisSeal-apk
           path: ExentisSeal.apk
 
-      # Push a tag like v1.0.0 and the APK is attached to a GitHub Release,
-      # which is what the exentis.tech/seal download button points to.
+      # Every push to main refreshes the "Latest build" release, so this link always works:
+      # https://github.com/exentis-tech/exentis-seal/releases/latest/download/ExentisSeal.apk
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: latest-build
+          name: Exentis Seal (latest build)
+          body: Download ExentisSeal.apk below and install it on your phone.
+          make_latest: true
           files: ExentisSeal.apk
