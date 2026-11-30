@@ -46,6 +46,7 @@ class SealService : AccessibilityService() {
         lastPkg = p.app
         lastEventAt = System.currentTimeMillis()
         if (SystemClock.uptimeMillis() < quietUntil) return
+        if (::overlay.isInitialized && overlay.isShowing) return
         if (!Prefs.isActive(this, p)) return
         if (checkScheduled) return
         checkScheduled = true
@@ -134,7 +135,7 @@ class SealService : AccessibilityService() {
     }
 
     private fun seal(p: Platform) {
-        quietUntil = SystemClock.uptimeMillis() + 1500L
+        quietUntil = SystemClock.uptimeMillis() + 2000L
         val today = Prefs.recordBlock(this, p)
         if (::overlay.isInitialized) overlay.show(p, today)
         stopPlayback()

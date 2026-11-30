@@ -32,7 +32,10 @@ class SealOverlay(private val ctx: Context) {
         v.findViewById<TextView>(R.id.seal_quote).text = quotes[todayCount % quotes.size]
         v.findViewById<TextView>(R.id.seal_count).text =
             ctx.resources.getQuantityString(R.plurals.dodged_today, todayCount, todayCount)
-        v.setOnClickListener { dismiss() }
+        v.setOnTouchListener { _, ev ->
+            if (ev.actionMasked == android.view.MotionEvent.ACTION_UP) dismiss()
+            true
+        }
 
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -63,8 +66,10 @@ class SealOverlay(private val ctx: Context) {
             .setInterpolator(OvershootInterpolator(1.8f))
             .start()
 
-        handler.postDelayed(hideRunnable, 1900L)
+        handler.postDelayed(hideRunnable, SHOW_MS)
     }
+
+    val isShowing: Boolean get() = view != null
 
     fun dismiss() {
         val v = view ?: return
@@ -87,5 +92,10 @@ class SealOverlay(private val ctx: Context) {
             wm.removeView(v)
         } catch (e: Exception) {
         }
+    }
+
+    companion object {
+        /** How long the "Blocked by Exentis" screen stays unless tapped. */
+        const val SHOW_MS = 6000L
     }
 }

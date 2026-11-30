@@ -4,6 +4,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_overlay"
     android:clickable="true"
+    android:focusableInTouchMode="false"
     android:focusable="false">
 
     <LinearLayout
