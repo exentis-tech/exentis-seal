@@ -24,7 +24,6 @@ object Detector {
         "reel_watch_fragment_root",
         "shorts_container",
         "reel_player_overlay_container",
-        "reel_time_bar",
         "reel_player_underlay",
         "shorts_player",
         "reel_dyn_remix",
@@ -47,10 +46,10 @@ object Detector {
 
     fun isShortForm(root: AccessibilityNodeInfo, p: Platform, screenW: Int, screenH: Int): Boolean =
         when (p) {
-            Platform.YOUTUBE -> anyVisibleId(root, pkgOf(root, p), YOUTUBE_IDS) ||
+            Platform.YOUTUBE -> !youtubeOtherTabSelected(root, screenH) && (anyVisibleId(root, pkgOf(root, p), YOUTUBE_IDS) ||
                 selectedLabel(root, "Shorts", screenH) ||
                 rightRail(root, YT_RAIL, screenW, screenH) ||
-                bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH)
+                bigKeywordView(root, listOf("reel", "shorts"), screenW, screenH))
             Platform.INSTAGRAM -> anyVisibleId(root, pkgOf(root, p), INSTAGRAM_IDS) ||
                 selectedId(root, pkgOf(root, p), "clips_tab") ||
                 selectedLabel(root, "Reels", screenH) ||
@@ -71,7 +70,9 @@ object Detector {
             if (n == null || visited > 5000 || depth > 40) return false
             visited++
             val id = n.viewIdResourceName
-            if (id != null && n.isVisibleToUser && kws.any { id.contains(it, ignoreCase = true) }) {
+            if (id != null && n.isVisibleToUser && kws.any { id.contains(it, ignoreCase = true) } &&
+                !id.contains("time_bar") && !id.contains("progress")
+            ) {
                 n.getBoundsInScreen(r)
                 if (r.height() >= h * 0.6f && r.width() >= w * 0.9f) return true
             }
@@ -186,6 +187,25 @@ object Detector {
             if (best != null) return best
         }
         return null
+    }
+
+    /**
+     * YouTube keeps hidden Shorts views (e.g. a full-screen reel_time_bar) loaded even on
+     * the Home screen. If the bottom bar shows Home / Subscriptions / You as the selected
+     * tab, the user is not in a Short, whatever those leftover views say.
+     */
+    private fun youtubeOtherTabSelected(root: AccessibilityNodeInfo, h: Int): Boolean {
+        val r = Rect()
+        for (word in listOf("Home", "Subscriptions", "You", "Accueil", "Abonnements", "Vous")) {
+            for (n in root.findAccessibilityNodeInfosByText(word)) {
+                if (!n.isVisibleToUser || !n.isSelected) continue
+                val label = (n.contentDescription ?: n.text ?: "").toString().trim()
+                if (!label.startsWith(word, ignoreCase = true)) continue
+                n.getBoundsInScreen(r)
+                if (r.top >= h * 0.8f) return true
+            }
+        }
+        return false
     }
 
     /** A bottom navigation tab with this label that is currently selected. */
