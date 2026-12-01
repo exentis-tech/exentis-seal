@@ -95,7 +95,7 @@ class MainActivity : Activity() {
             refresh()
         }
         findViewById<View>(R.id.link_site).setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.site_url))))
+            startActivity(Intent(this, AboutActivity::class.java))
         }
     }
 

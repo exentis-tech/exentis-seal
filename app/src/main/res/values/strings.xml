@@ -77,4 +77,29 @@
     <string name="disclosure_body">Exentis Seal uses Android\'s Accessibility service to see when a Shorts or Reels player opens in YouTube, Instagram or Facebook, and then presses \"back\" for you.\n\n• It only listens to those three apps.\n• Nothing is recorded or sent anywhere (the app has no internet permission).\n\nTap \"Open settings\", choose Exentis Seal and turn it on.\n\nIf Android says \"Restricted setting\": tap \"App info\", open the ⋮ menu at the top right, choose \"Allow restricted settings\", then come back and try again.</string>
     <string name="open_accessibility">Open settings</string>
     <string name="open_app_info">App info</string>
+
+    <!-- about / legal -->
+    <string name="dev_name">Marwen Mahmoud</string>
+    <string name="dev_role">L3 IT Engineer · Microsoft 365 &amp; Intune specialist · Exentis</string>
+    <string name="about_mission">Exentis Seal is a free, open-source tool to take back your attention from endless short videos, built with the same care I bring to enterprise endpoint management: precise, private and light on resources.</string>
+    <string name="about_dev_title">Developer</string>
+    <string name="about_back">← Back</string>
+    <string name="about_version">Version %1$s · MIT License</string>
+    <string name="about_website">Website</string>
+    <string name="about_website_sub">exentis.tech</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_sub">github.com/exentis-tech/exentis-seal</string>
+    <string name="about_issue">Report a problem or contact</string>
+    <string name="about_issue_sub">Open an issue on GitHub</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_privacy_sub">No data collected. No internet permission.</string>
+    <string name="about_license">Open-source license</string>
+    <string name="about_license_sub">MIT License</string>
+    <string name="about_footer">© 2026 Marwen Mahmoud · Exentis\nYouTube, Instagram and Facebook are trademarks of their respective owners. Exentis Seal is not affiliated with or endorsed by Google or Meta.</string>
+    <string name="about_link">About · Privacy · exentis.tech</string>
+    <string name="url_website">https://exentis.tech</string>
+    <string name="url_source">https://github.com/exentis-tech/exentis-seal</string>
+    <string name="url_issues">https://github.com/exentis-tech/exentis-seal/issues</string>
+    <string name="url_privacy">https://github.com/exentis-tech/exentis-seal/blob/main/PRIVACY.md</string>
+    <string name="license_text">MIT License\n\nCopyright (c) 2026 Marwen Mahmoud (Exentis)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
 </resources>

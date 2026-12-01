@@ -445,7 +445,7 @@
             android:layout_marginBottom="12dp"
             android:gravity="center"
             android:padding="12dp"
-            android:text="@string/site_label"
+            android:text="@string/about_link"
             android:textColor="@color/gold"
             android:textSize="14sp" />
     </LinearLayout>

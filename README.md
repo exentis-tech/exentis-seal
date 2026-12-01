@@ -1,16 +1,25 @@
-# Exentis Seal
+<p align="center"><b>Exentis Seal</b><br>Short videos, sealed.</p>
 
-**Short videos, sealed.** An Android app by [Exentis](https://exentis.tech) that blocks
-YouTube Shorts, Instagram Reels and Facebook Reels. When one opens, a full-screen
-**"Blocked by Exentis"** seal appears, the app presses *back* for you, and the seal fades away.
+<p align="center">
+<a href="https://github.com/exentis-tech/exentis-seal/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/exentis-tech/exentis-seal?label=download"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-gold"></a>
+<img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-green">
+<img alt="No internet permission" src="https://img.shields.io/badge/internet-none-blue">
+</p>
+
+Exentis Seal blocks **YouTube Shorts, Instagram Reels and Facebook Reels** while the rest of each
+app keeps working. When a short-video player opens, a **"Blocked by Exentis"** screen appears and
+you're taken back. Free, open source, no ads, no tracking, and no internet permission at all.
+
+**[⬇ Download the latest APK](https://github.com/exentis-tech/exentis-seal/releases/download/latest-build/ExentisSeal.apk)** · [Website](https://exentis.tech/seal) · [Privacy policy](PRIVACY.md)
 
 ## Features
-- One switch per platform: YouTube Shorts, Instagram Reels, Facebook Reels
-- **Pause** for 5 / 15 / 30 / 60 min. You have to hold the button for 1.5 s, a small speed bump against impulse scrolling
-- **Quick Settings tile**: tap to pause for 15 min, tap again to resume
-- Daily stats: reels dodged, estimated time saved, all-time count, pauses today
-- Animated five-piece seal (it twists 72°, one fifth of a turn, as it assembles)
-- No internet permission, no ads, no third-party libraries, so the APK is tiny
+- One shield per platform: YouTube Shorts, Instagram Reels, Facebook Reels
+- **Pause** for 5 / 15 / 30 / 60 min (press and hold 1.5 s, a speed bump against impulse scrolling)
+- **Quick Settings tile** to pause or resume
+- Daily stats: reels blocked, estimated time saved, all-time total
+- Animated five-piece Exentis seal, stays 6 s or tap to dismiss
+- Precise detection: profiles, pages and channels are never blocked
 
 ## Why it barely uses battery
 | Choice | Effect |
@@ -29,11 +38,26 @@ YouTube Shorts, Instagram Reels and Facebook Reels. When one opens, a full-scree
 
 With Android Studio instead: *Open* this folder, then *Build → Build APK(s)*.
 
-## Install on the phone
-1. Open the APK and allow "Install unknown apps" for your browser or file manager.
+## Install
+
+### Option A — Obtainium (recommended, automatic updates)
+[Obtainium](https://github.com/ImranR98/Obtainium) installs and updates apps straight from GitHub.
+Add the app with the URL `https://github.com/exentis-tech/exentis-seal`.
+Because Obtainium installs through Android's package installer session, Android 13 and 14
+usually do **not** show the "Restricted setting" block, so you can enable the service directly.
+
+### Option B — Direct APK
+1. Download the APK and allow "Install unknown apps" for your browser.
 2. Open **Exentis Seal → Enable the seal → Open settings → Exentis Seal → On**.
-3. **Android 13 and newer:** if it says *"Restricted setting"*, go to **Settings → Apps → Exentis Seal → ⋮ (top right) → Allow restricted settings**, then repeat step 2.
-4. Samsung/Xiaomi: if the seal stops working after a while, set Exentis Seal's battery mode to **Unrestricted**. The service is event-driven, so this doesn't cost battery; it only stops the phone's battery optimiser from killing it.
+3. **Android 13+:** Android blocks Accessibility for apps installed from a browser or file manager
+   (a Google security rule no app can bypass). Tap the switch once, then go to
+   **Settings → Apps → Exentis Seal → ⋮ → Allow restricted settings**, and repeat step 2.
+
+### Option C — From a computer
+`adb install ExentisSeal.apk` is not treated as a download, so the restricted-setting step is usually skipped.
+
+**Samsung / Xiaomi:** set Exentis Seal's battery mode to **Unrestricted** so the system doesn't stop
+the service. It is event-driven, so this costs no extra battery.
 
 ## Detection notes
 Precision first: one specific signal per app, all language-independent except the Facebook tab label.
@@ -49,6 +73,21 @@ If an app update breaks detection: tap the Exentis logo 5 times, use **Capture i
 reel screen, and look for the player's view ID. Rules are in `Detector.kt`.
 Rules were cross-checked against the open-source blocker [Scrolless](https://github.com/DuarteBarbosaDev/Scrolless).
 
-## Website
-`web/seal/index.html` is a self-contained download page for `exentis.tech/seal`.
-Replace `YOUR_GITHUB` in it with your GitHub username.
+## Build from source
+Push to `main` and GitHub Actions builds the APK and publishes it to the `latest-build` release.
+Locally: open the project in Android Studio and choose **Build → Build APK(s)**, or run `./gradlew assembleRelease`.
+
+## Privacy
+No data is collected, stored remotely or shared. See [PRIVACY.md](PRIVACY.md).
+
+## Contributing & support
+Bug reports and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Security issues: [SECURITY.md](SECURITY.md).
+
+## Author
+**Marwen Mahmoud** — L3 IT Engineer, Microsoft 365 & Intune specialist · [exentis.tech](https://exentis.tech)
+
+## License
+[MIT](LICENSE) © 2026 Marwen Mahmoud (Exentis).
+YouTube, Instagram and Facebook are trademarks of their respective owners. Exentis Seal is not
+affiliated with or endorsed by Google or Meta.

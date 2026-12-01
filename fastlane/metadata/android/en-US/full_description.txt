@@ -1,0 +1,19 @@
+Exentis Seal blocks short videos inside YouTube, Instagram and Facebook while the rest of each app keeps working.
+
+When a YouTube Short, Instagram Reel or Facebook Reel opens, a "Blocked by Exentis" screen appears and the app takes you back.
+
+<b>Features</b>
+* One switch per platform
+* Pause for 5 to 60 minutes (press and hold, to slow down impulse scrolling)
+* Quick Settings tile
+* Daily statistics: reels blocked and estimated time saved
+
+<b>Private by design</b>
+* No internet permission: nothing ever leaves your phone
+* No ads, no trackers, no accounts
+* Open source (MIT)
+
+<b>Accessibility service</b>
+Exentis Seal uses Android's Accessibility service only to recognise when a short-video player is open in YouTube, Instagram or Facebook and to press "back". It does not read messages, passwords or what you type.
+
+Made by Marwen Mahmoud (Exentis) — https://exentis.tech
